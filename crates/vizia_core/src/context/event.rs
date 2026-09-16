@@ -335,6 +335,10 @@ impl<'a> EventContext<'a> {
         let iter = LayoutTreeIterator::subtree(self.tree, root);
         for entity in iter {
             self.style.restyle.insert(entity);
+            // Text must be re-shaped even though the stored font-size values (rem units and
+            // inherited data indices) are unchanged: only the value the root font size
+            // resolves to has changed, which the inheritance systems cannot detect.
+            self.style.needs_text_update(entity);
         }
         self.style.needs_relayout(root);
     }
