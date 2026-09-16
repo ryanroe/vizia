@@ -6,7 +6,7 @@
         -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Noto Sans",
         Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
     font-variation-settings: "wght" 400;
-    font-size: 14px;
+    font-size: 16px;
     direction: ltr;
 
     --background: oklch(1 0 0);
@@ -45,7 +45,7 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
-    --control-radius: 4px;
+    --control-radius: 0.25rem;
 }
 
 .dark {
@@ -85,7 +85,7 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
-    --control-radius: 4px;
+    --control-radius: 0.25rem;
 }
 
 .rtl {
@@ -129,7 +129,7 @@ avatar {
 /* AVATAR GROUP */
 
 avatar-group > avatar {
-    border-width: 2px;
+    border-width: 0.125rem;
     border-color: var(--background);
 }
 
@@ -331,7 +331,7 @@ button-group.vertical > :last-child {
 /* CHECKBOX */
 
 checkbox {
-    corner-radius: 2px;
+    corner-radius: 0.125rem;
     border-width: 1px;
     border-color: var(--border);
     background-color: var(--background);
@@ -430,7 +430,7 @@ calendar {
 
 .calendar-dow {
     color: var(--muted-foreground);
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .calendar-day {
@@ -500,7 +500,7 @@ svg:disabled {
 /* KNOB */
 
 knob {
-    border-width: 2px;
+    border-width: 0.125rem;
 }
 
 knob .knob-track {
@@ -513,7 +513,7 @@ knob:disabled .knob-track {
 
 knob .knob-head {
     background-color: var(--background);
-    border-width: 2px;
+    border-width: 0.125rem;
     border-color: var(--muted-foreground);
 }
 
@@ -549,7 +549,7 @@ virtual-list.selectable list-item {
 
 list.selectable list-item:focus-visible,
 virtual-list.selectable list-item:focus-visible {
-    border-width: 2px;
+    border-width: 0.125rem;
     border-color: var(--ring);
     outline-width: 0px;
 }
@@ -591,16 +591,16 @@ virtual-table .table-header-cell,
 tree-table .table-header-cell,
 virtual-tree-table .table-header-cell {
     background-color: var(--muted);
-    min-height: 34px;
+    min-height: 2.125rem;
 }
 
 table .table-header-content,
 virtual-table .table-header-content,
 tree-table .table-header-content,
 virtual-tree-table .table-header-content {
-    padding-left: 10px;
-    padding-right: 10px;
-    gap: 8px;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+    gap: 0.5rem;
     alignment: left;
 }
 
@@ -615,8 +615,8 @@ table .table-sort-indicator,
 virtual-table .table-sort-indicator,
 tree-table .table-sort-indicator,
 virtual-tree-table .table-sort-indicator {
-    width: 14px;
-    height: 14px;
+    width: 0.875rem;
+    height: 0.875rem;
     color: var(--muted-foreground);
 }
 
@@ -635,7 +635,7 @@ virtual-tree-table .table-body scrollview {
 }
 
 .table-row {
-    min-height: 30px;
+    min-height: 1.875rem;
     alignment: left;
 }
 
@@ -668,9 +668,9 @@ table .table-cell,
 virtual-table .table-cell,
 tree-table .table-cell,
 virtual-tree-table .table-cell {
-    padding-left: 8px;
-    padding-right: 8px;
-    gap: 4px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0.25rem;
     alignment: left;
 }
 
@@ -679,15 +679,15 @@ virtual-table .table-cell-meta,
 tree-table .table-cell-meta,
 virtual-tree-table .table-cell-meta {
     color: var(--muted-foreground);
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 table .table-header-cell resize-handle,
 virtual-table .table-header-cell resize-handle,
 tree-table .table-header-cell resize-handle,
 virtual-tree-table .table-header-cell resize-handle {
-    width: 6px;
-    right: -3px;
+    width: 0.375rem;
+    right: -0.1875rem;
     top: 0px;
     bottom: 0px;
     cursor: col-resize;
@@ -739,23 +739,23 @@ virtual-tree-table .tree-table-indent {
 }
 
 tree-table .tree-table-disclosure {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 virtual-tree-table .tree-table-disclosure {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 tree-table .tree-table-disclosure-placeholder {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 virtual-tree-table .tree-table-disclosure-placeholder {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 tree-table divider > .divider-line,
@@ -781,7 +781,7 @@ virtual-tree-view {
     background-color: var(--background);
     border-width: 1px;
     border-color: var(--border);
-    corner-radius: 4px;
+    corner-radius: 0.25rem;
     overflow: hidden;
     padding: 1px;
 }
@@ -793,9 +793,9 @@ virtual-tree-view .tree-view-body {
 
 tree-view .tree-view-row,
 virtual-tree-view .tree-view-row {
-    padding-top: 6px;
-    padding-bottom: 6px;
-    min-height: 30px;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+    min-height: 1.875rem;
 }
 
 .tree-view-row:focus-visible {
@@ -813,8 +813,8 @@ virtual-tree-view .tree-view-row.even {
 
 tree-view .tree-view-row-content,
 virtual-tree-view .tree-view-row-content {
-    padding-left: 4px;
-    padding-right: 8px;
+    padding-left: 0.25rem;
+    padding-right: 0.5rem;
     gap: 0px;
     alignment: left;
 }
@@ -826,14 +826,14 @@ virtual-tree-view .tree-view-indent {
 
 tree-view .tree-view-disclosure,
 virtual-tree-view .tree-view-disclosure {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 tree-view .tree-view-disclosure-placeholder,
 virtual-tree-view .tree-view-disclosure-placeholder {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 tree-view .tree-view-row.collapsible,
@@ -893,7 +893,7 @@ menubutton:disabled {
 
 menubutton .shortcut {
     color: var(--muted-foreground);
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 submenu {
@@ -919,8 +919,8 @@ submenu:disabled {
 }
 
 submenu divider {
-    top: 4px;
-    bottom: 4px;
+    top: 0.25rem;
+    bottom: 0.25rem;
     background-color: var(--border);
 }
 
@@ -990,7 +990,7 @@ popup {
 /* RADIOBUTTON */
 
 radiobutton {
-    border-width: 2px;
+    border-width: 0.125rem;
     corner-radius: 50%;
     border-color: var(--border);
 }
@@ -1010,8 +1010,8 @@ radiobutton .inner {
 }
 
 radiobutton:checked .inner {
-    width: 8px;
-    height: 8px;
+    width: 0.5rem;
+    height: 0.5rem;
     background-color: var(--primary);
     transition:
         width 100ms,
@@ -1019,8 +1019,8 @@ radiobutton:checked .inner {
 }
 
 radiobutton:disabled .inner {
-    width: 8px;
-    height: 8px;
+    width: 0.5rem;
+    height: 0.5rem;
     background-color: var(--muted);
 }
 
@@ -1028,8 +1028,8 @@ radiobutton:disabled .inner {
 
 rating svg {
     fill: var(--muted);
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 rating svg:checked {
@@ -1099,26 +1099,26 @@ scrollview.v-scroll > scrollbar.vertical:active > .thumb {
 /* SLIDER */
 
 slider * {
-    corner-radius: 2px;
+    corner-radius: 0.125rem;
 }
 
 slider .track {
     background-color: var(--muted);
-    corner-radius: 2px;
+    corner-radius: 0.125rem;
 }
 
 slider .range {
     background-color: var(--primary);
-    corner-radius: 2px;
+    corner-radius: 0.125rem;
 }
 
 slider .thumb {
     background-color: var(--background);
-    corner-radius: 6px;
+    corner-radius: 0.375rem;
     border-width: 1px;
     border-color: var(--primary);
-    width: 12px;
-    height: 12px;
+    width: 0.75rem;
+    height: 0.75rem;
     padding: 1s;
 }
 
@@ -1184,7 +1184,7 @@ tab:checked {
 }
 
 tab:focus-visible {
-    border-width: 2px;
+    border-width: 0.125rem;
     border-color: var(--ring);
     outline-width: 0px;
 }
@@ -1270,7 +1270,7 @@ toggle-button:disabled {
 /* TOOLTIP */
 
 tooltip {
-    padding: 8px;
+    padding: 0.5rem;
     background-color: var(--primary);
     corner-radius: var(--control-radius);
     color: var(--primary-foreground);
@@ -1298,7 +1298,7 @@ card {
     color: var(--card-foreground);
     border-width: 1px;
     border-color: var(--border);
-    corner-radius: 10px;
+    corner-radius: 0.625rem;
     shadow: 0px 6px 20px #00000012;
 }
 
@@ -1317,14 +1317,14 @@ frame {
     color: var(--foreground);
     border-width: 1px;
     border-color: var(--border);
-    corner-radius: 8px;
-    padding: 16px;
+    corner-radius: 0.5rem;
+    padding: 1rem;
 }
 
 frame .frame-title {
     background-color: var(--background);
     color: var(--foreground);
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
 }
 
@@ -1339,27 +1339,27 @@ sidebar {
 sidebar .sidebar-header {
     width: 1s;
     height: auto;
-    padding: 12px;
-    gap: 4px;
+    padding: 0.75rem;
+    gap: 0.25rem;
 }
 
 sidebar .sidebar-title {
     height: auto;
-    padding: 8px;
-    padding-bottom: 4px;
-    font-size: 15px;
+    padding: 0.5rem;
+    padding-bottom: 0.25rem;
+    font-size: 0.9375rem;
     font-weight: bold;
 }
 
 sidebar .sidebar-search {
     width: 1s;
-    height: 32px;
-    padding: 4px;
+    height: 2rem;
+    padding: 0.25rem;
 }
 
 sidebar collapsible.sidebar-group > .header > label.sidebar-group-label {
     width: 1s;
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--muted-foreground);
 }
 
@@ -1389,7 +1389,7 @@ sidebar button.sidebar-menu-button.sidebar-menu-button-active > label {
 sidebar label.sidebar-empty-state {
     width: 1s;
     height: auto;
-    padding: 10px;
+    padding: 0.625rem;
     color: var(--muted-foreground);
     text-wrap: true;
 }
@@ -1397,14 +1397,14 @@ sidebar label.sidebar-empty-state {
 sidebar .sidebar-menu {
     width: 1s;
     height: auto;
-    gap: 4px;
+    gap: 0.25rem;
 }
 
 sidebar .sidebar-footer {
     width: 1s;
     height: auto;
-    padding: 8px;
-    font-size: 11px;
+    padding: 0.5rem;
+    font-size: 0.6875rem;
     color: var(--muted-foreground);
 }
 

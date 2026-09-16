@@ -22,21 +22,21 @@ impl_parse! {
 impl From<FontSizeKeyword> for FontSize {
     fn from(font_size_keyword: FontSizeKeyword) -> Self {
         match font_size_keyword {
-            FontSizeKeyword::XXSmall => FontSize(Length::px(8.4)),
-            FontSizeKeyword::XSmall => FontSize(Length::px(10.5)),
-            FontSizeKeyword::Small => FontSize(Length::px(12.5)),
-            FontSizeKeyword::Medium => FontSize(Length::px(14.0)),
-            FontSizeKeyword::Large => FontSize(Length::px(16.8)),
-            FontSizeKeyword::XLarge => FontSize(Length::px(21.0)),
-            FontSizeKeyword::XXLarge => FontSize(Length::px(28.0)),
-            FontSizeKeyword::XXXLarge => FontSize(Length::px(42.0)),
+            FontSizeKeyword::XXSmall => FontSize(Length::px(9.6)),
+            FontSizeKeyword::XSmall => FontSize(Length::px(12.0)),
+            FontSizeKeyword::Small => FontSize(Length::px(14.2)),
+            FontSizeKeyword::Medium => FontSize(Length::px(16.0)),
+            FontSizeKeyword::Large => FontSize(Length::px(19.2)),
+            FontSizeKeyword::XLarge => FontSize(Length::px(24.0)),
+            FontSizeKeyword::XXLarge => FontSize(Length::px(32.0)),
+            FontSizeKeyword::XXXLarge => FontSize(Length::px(48.0)),
         }
     }
 }
 
 impl Default for FontSize {
     fn default() -> Self {
-        FontSize(Length::px(14.0))
+        FontSize(Length::px(16.0))
     }
 }
 
@@ -93,7 +93,7 @@ impl From<FontSize> for f32 {
     /// Returns the font size in pixels, falling back to the default font size for
     /// font-relative units like `em`/`rem`, which require resolution context.
     fn from(font_size: FontSize) -> Self {
-        font_size.0.to_px().unwrap_or(14.0)
+        font_size.0.to_px().unwrap_or(16.0)
     }
 }
 
@@ -106,14 +106,14 @@ mod tests {
         FontSize, font_size,
 
         ident {
-            "xx-small" => FontSize(Length::px(8.4)),
-            "x-small" => FontSize(Length::px(10.5)),
-            "small" => FontSize(Length::px(12.5)),
-            "medium" => FontSize(Length::px(14.0)),
-            "large" => FontSize(Length::px(16.8)),
-            "x-large" => FontSize(Length::px(21.0)),
-            "xx-large" => FontSize(Length::px(28.0)),
-            "xxx-large" => FontSize(Length::px(42.0)),
+            "xx-small" => FontSize(Length::px(9.6)),
+            "x-small" => FontSize(Length::px(12.0)),
+            "small" => FontSize(Length::px(14.2)),
+            "medium" => FontSize(Length::px(16.0)),
+            "large" => FontSize(Length::px(19.2)),
+            "x-large" => FontSize(Length::px(24.0)),
+            "xx-large" => FontSize(Length::px(32.0)),
+            "xxx-large" => FontSize(Length::px(48.0)),
         }
 
         custom {

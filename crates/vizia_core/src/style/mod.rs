@@ -3537,7 +3537,7 @@ impl Style {
 }
 
 /// The default font size in logical pixels, matching [`FontSize::default()`].
-const DEFAULT_FONT_SIZE: f32 = 14.0;
+const DEFAULT_FONT_SIZE: f32 = 16.0;
 
 impl Style {
     /// Returns the computed font size of the root entity in logical pixels.

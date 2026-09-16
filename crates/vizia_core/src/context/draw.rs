@@ -224,13 +224,30 @@ impl DrawContext<'_> {
         self.style.physical_to_logical(physical)
     }
 
+    /// Resolves a paint length to physical pixels, including the font-relative units
+    /// `rem` (resolved against the root font size) and `em` (resolved against the
+    /// computed font size of the current entity), which are not handled by
+    /// [`LengthOrPercentage::to_pixels`].
+    fn resolve_paint_length(&self, length: &LengthOrPercentage, min_bounds: f32) -> f32 {
+        if let LengthOrPercentage::Length(Length::Value(value)) = length {
+            if matches!(value, LengthValue::Em(_) | LengthValue::Rem(_)) {
+                let font_size = self.style.resolve_font_size(self.tree, self.current);
+                return value
+                    .to_px_with_font_size(font_size, self.style.root_font_size())
+                    .unwrap_or(0.0)
+                    * self.scale_factor();
+            }
+        }
+        length.to_pixels(min_bounds, self.scale_factor())
+    }
+
     /// Returns the top border width of the current view in physical pixels.
     pub fn border_top_width(&self) -> f32 {
         let bounds = self.bounds();
         self.style
             .border_top_width
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), self.scale_factor()).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
@@ -240,7 +257,7 @@ impl DrawContext<'_> {
         self.style
             .border_right_width
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), self.scale_factor()).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
@@ -250,7 +267,7 @@ impl DrawContext<'_> {
         self.style
             .border_bottom_width
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), self.scale_factor()).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
@@ -260,7 +277,7 @@ impl DrawContext<'_> {
         self.style
             .border_left_width
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), self.scale_factor()).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
@@ -337,7 +354,7 @@ impl DrawContext<'_> {
             self.style.outline_width.get_resolved(self.current, &self.style.custom_length_props)
         {
             let bounds = self.bounds();
-            return length.to_pixels(bounds.w.min(bounds.h), self.scale_factor()).round();
+            return self.resolve_paint_length(&length, bounds.w.min(bounds.h)).round();
         }
         0.0
     }
@@ -348,7 +365,7 @@ impl DrawContext<'_> {
             self.style.outline_offset.get_resolved(self.current, &self.style.custom_length_props)
         {
             let bounds = self.bounds();
-            return length.to_pixels(bounds.w.min(bounds.h), self.scale_factor()).round();
+            return self.resolve_paint_length(&length, bounds.w.min(bounds.h)).round();
         }
         0.0
     }
@@ -356,44 +373,40 @@ impl DrawContext<'_> {
     /// Returns the corner radius for the top-left corner of the current view.
     pub fn corner_top_left_radius(&self) -> f32 {
         let bounds = self.bounds();
-        let scale = self.scale_factor();
         self.style
             .corner_top_left_radius
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), scale).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
     /// Returns the corner radius for the top-right corner of the current view.
     pub fn corner_top_right_radius(&self) -> f32 {
         let bounds = self.bounds();
-        let scale = self.scale_factor();
         self.style
             .corner_top_right_radius
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), scale).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
     /// Returns the corner radius for the bottom-left corner of the current view.
     pub fn corner_bottom_left_radius(&self) -> f32 {
         let bounds = self.bounds();
-        let scale = self.scale_factor();
         self.style
             .corner_bottom_left_radius
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), scale).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 
     /// Returns the corner radius for the bottom-right corner of the current view.
     pub fn corner_bottom_right_radius(&self) -> f32 {
         let bounds = self.bounds();
-        let scale = self.scale_factor();
         self.style
             .corner_bottom_right_radius
             .get_resolved(self.current, &self.style.custom_length_props)
-            .map(|l| l.to_pixels(bounds.w.min(bounds.h), scale).round())
+            .map(|l| self.resolve_paint_length(&l, bounds.w.min(bounds.h)).round())
             .unwrap_or(0.0)
     }
 

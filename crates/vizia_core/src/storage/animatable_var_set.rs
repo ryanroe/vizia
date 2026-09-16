@@ -205,10 +205,11 @@ where
                 if self.inline_data.sparse[entity_index].data_index.index()
                     != parent_sparse_index.data_index.index()
                 {
-                    if entity_sparse_index.data_index.index() < self.inline_data.dense.len() {
-                        if entity_sparse_index.data_index.is_inherited()
-                            && entity_sparse_index.data_index.is_inline()
-                        {
+                    let entity_data_index = entity_sparse_index.data_index;
+
+                    if entity_data_index.is_inline() {
+                        if entity_data_index.is_inherited() {
+                            // Re-source inherited inline data from the parent.
                             self.inline_data.sparse[entity_index] = InlineIndex {
                                 data_index: DataIndex::inline(
                                     parent_sparse_index.data_index.index(),
@@ -218,14 +219,27 @@ where
                             };
                             return true;
                         }
-                    } else {
+                        // Own inline data overrides inheritance.
+                    } else if entity_data_index.index() >= self.shared_data.dense.len() {
+                        // The entity has no data (null or stale index) — inherit.
                         self.inline_data.sparse[entity_index] = InlineIndex {
                             data_index: DataIndex::inline(parent_sparse_index.data_index.index())
                                 .inherited(),
                             anim_index: u32::MAX,
                         };
                         return true;
+                    } else if entity_data_index.is_inherited() {
+                        // Data inherited from an ancestor rule is re-sourced from the
+                        // nearer parent.
+                        self.inline_data.sparse[entity_index] = InlineIndex {
+                            data_index: DataIndex::inline(parent_sparse_index.data_index.index())
+                                .inherited(),
+                            anim_index: entity_sparse_index.anim_index,
+                        };
+                        return true;
                     }
+                    // Otherwise the entity is linked to its own shared (rule) data,
+                    // which overrides an inherited value (CSS cascade) — keep it.
                 }
             }
         }
