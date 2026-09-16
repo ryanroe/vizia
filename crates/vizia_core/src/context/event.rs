@@ -321,6 +321,24 @@ impl<'a> EventContext<'a> {
         self.style.dpi_factor as f32
     }
 
+    /// Sets the root rem size (font size on the root entity).
+    /// All descendant elements with rem units will scale proportionally based on this value.
+    pub fn set_rem_size(&mut self, size: f32) {
+        let root = Entity::root();
+        if self.style.font_size.get(root) == Some(&FontSize::from(size)) {
+            return;
+        }
+
+        self.style.font_size.insert(root, FontSize::from(size));
+        // The root font size is inherited by the whole tree and is the base for rem units,
+        // so restyle everything (which re-runs font-size inheritance) and relayout.
+        let iter = LayoutTreeIterator::subtree(self.tree, root);
+        for entity in iter {
+            self.style.restyle.insert(entity);
+        }
+        self.style.needs_relayout(root);
+    }
+
     /// Converts logical points to physical pixels.
     pub fn logical_to_physical(&self, logical: f32) -> f32 {
         self.style.logical_to_physical(logical)
@@ -1352,14 +1370,7 @@ impl<'a> EventContext<'a> {
 
     /// Returns the font-size of the current view in physical pixels.
     pub fn font_size(&self) -> f32 {
-        self.logical_to_physical(
-            self.style
-                .font_size
-                .get(self.current)
-                .cloned()
-                .map(|f| f.0.to_px().unwrap())
-                .unwrap_or(16.0),
-        )
+        self.logical_to_physical(self.style.resolve_font_size(self.tree, self.current))
     }
 
     /// Adds a timer to the application.

@@ -1,7 +1,9 @@
 use cssparser::*;
 
 use crate::{FontSizeKeyword, Parse, macros::impl_parse};
+use morphorm::Units;
 
+use super::super::LengthValue;
 use super::Length;
 
 /// A font size value.
@@ -44,6 +46,17 @@ impl From<Length> for FontSize {
     }
 }
 
+impl From<Units> for FontSize {
+    fn from(units: Units) -> Self {
+        match units {
+            Units::Rem(value) => FontSize(Length::Value(LengthValue::Rem(value))),
+            Units::Em(value) => FontSize(Length::Value(LengthValue::Em(value))),
+            Units::Pixels(value) => FontSize(Length::Value(LengthValue::Px(value))),
+            _ => FontSize::default(),
+        }
+    }
+}
+
 impl From<u32> for FontSize {
     fn from(number: u32) -> Self {
         FontSize(Length::px(number as f32))
@@ -77,8 +90,10 @@ impl From<&str> for FontSize {
 }
 
 impl From<FontSize> for f32 {
+    /// Returns the font size in pixels, falling back to the default font size for
+    /// font-relative units like `em`/`rem`, which require resolution context.
     fn from(font_size: FontSize) -> Self {
-        font_size.0.to_px().unwrap()
+        font_size.0.to_px().unwrap_or(14.0)
     }
 }
 
@@ -99,6 +114,17 @@ mod tests {
             "x-large" => FontSize(Length::px(21.0)),
             "xx-large" => FontSize(Length::px(28.0)),
             "xxx-large" => FontSize(Length::px(42.0)),
+        }
+
+        custom {
+            success {
+                "14px" => FontSize(Length::px(14.0)),
+                "2rem" => FontSize(Length::Value(LengthValue::Rem(2.0))),
+                "1.5em" => FontSize(Length::Value(LengthValue::Em(1.5))),
+            }
+            failure {
+                "2gr",
+            }
         }
 
     }

@@ -41,6 +41,7 @@ impl Interpolator for Units {
             Units::Percentage(val) => val,
             Units::Stretch(val) => val,
             Units::Auto => return *end,
+            Units::Rem(_) | Units::Em(_) => return *end, // Relative units need resolution context
         };
 
         match end {
@@ -48,6 +49,7 @@ impl Interpolator for Units {
             Units::Percentage(e) => Units::Percentage(f32::interpolate(s, e, t)),
             Units::Stretch(e) => Units::Stretch(f32::interpolate(s, e, t)),
             Units::Auto => *end,
+            Units::Rem(_) | Units::Em(_) => *end, // Relative units need resolution context
         }
     }
 }

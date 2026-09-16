@@ -74,6 +74,15 @@ impl Length {
         }
     }
 
+    /// Returns the amount of pixels of the length, resolving the font-relative units `em` and
+    /// `rem` using the supplied computed font size of the element and of the root.
+    pub fn to_px_with_font_size(&self, font_size: f32, root_font_size: f32) -> Option<f32> {
+        match self {
+            Length::Value(a) => a.to_px_with_font_size(font_size, root_font_size),
+            _ => None,
+        }
+    }
+
     fn add(self, other: Length) -> Length {
         let mut a = self;
         let mut b = other;

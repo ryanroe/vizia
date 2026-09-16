@@ -356,6 +356,35 @@ impl Context {
         self.style.dpi_factor as f32
     }
 
+    /// Sets the root rem size (font size on the root entity).
+    /// All descendant elements with rem units will scale proportionally based on this value.
+    ///
+    /// # Example
+    /// ```no_run
+    /// # use vizia_core::prelude::*;
+    /// # use vizia_winit::application::Application;
+    /// Application::new(|cx| {
+    ///     // ... build UI ...
+    /// })
+    /// .on_idle(|cx| {
+    ///     let scale_factor = 0.5; // 50% of design size
+    ///     cx.set_rem_size(16.0 * scale_factor); // 8.0px
+    /// })
+    /// .run();
+    /// ```
+    pub fn set_rem_size(&mut self, size: f32) {
+        let root = Entity::root();
+        if self.style.font_size.get(root) == Some(&FontSize::from(size)) {
+            return;
+        }
+
+        self.style.font_size.insert(root, FontSize::from(size));
+        // The root font size is inherited by the whole tree and is the base for rem units,
+        // so restyle everything (which re-runs font-size inheritance) and relayout.
+        self.needs_restyle(root);
+        self.needs_relayout();
+    }
+
     /// Mark the application as needing to rerun the draw method
     pub fn needs_redraw(&mut self, entity: Entity) {
         if self.entity_manager.is_alive(entity) {

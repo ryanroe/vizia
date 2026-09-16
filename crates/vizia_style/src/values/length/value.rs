@@ -132,6 +132,16 @@ impl LengthValue {
         }
     }
 
+    /// Returns the amount of pixels of the length, resolving the font-relative units `em` and
+    /// `rem` using the supplied computed font size of the element and of the root.
+    pub fn to_px_with_font_size(&self, font_size: f32, root_font_size: f32) -> Option<f32> {
+        match self {
+            LengthValue::Em(value) => Some(value * font_size),
+            LengthValue::Rem(value) => Some(value * root_font_size),
+            value => value.to_px(),
+        }
+    }
+
     pub fn to_unit_value(&self) -> (f32, &str) {
         use LengthValue::*;
         match self {

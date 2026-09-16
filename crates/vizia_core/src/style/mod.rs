@@ -3535,3 +3535,56 @@ impl Style {
             .retain(|_, store| !store.shared_data.is_empty() || !store.inline_data.is_empty());
     }
 }
+
+/// The default font size in logical pixels, matching [`FontSize::default()`].
+const DEFAULT_FONT_SIZE: f32 = 14.0;
+
+impl Style {
+    /// Returns the computed font size of the root entity in logical pixels.
+    ///
+    /// This is the base size used to resolve `rem` units (1rem = N pixels) and can be set
+    /// with `Context::set_rem_size()`.
+    pub(crate) fn root_font_size(&self) -> f32 {
+        self.font_size
+            .get_resolved(Entity::root(), &self.custom_font_size_props)
+            .and_then(|f| f.0.to_px())
+            .unwrap_or(DEFAULT_FONT_SIZE)
+    }
+
+    /// Returns the computed font size of the given entity in logical pixels.
+    ///
+    /// Font-relative values are resolved against their CSS references: `em` against the
+    /// computed font size of the parent and `rem` against the computed font size of the root.
+    pub(crate) fn resolve_font_size(&self, tree: &Tree<Entity>, entity: Entity) -> f32 {
+        match self.font_size.get_resolved(entity, &self.custom_font_size_props) {
+            Some(FontSize(Length::Value(LengthValue::Em(value)))) => {
+                let parent_size = tree
+                    .get_layout_parent(entity)
+                    .map(|parent| self.resolve_font_size(tree, parent))
+                    .unwrap_or(DEFAULT_FONT_SIZE);
+                value * parent_size
+            }
+            Some(FontSize(Length::Value(LengthValue::Rem(value)))) => value * self.root_font_size(),
+            Some(FontSize(length)) => length.to_px().unwrap_or(DEFAULT_FONT_SIZE),
+            None => DEFAULT_FONT_SIZE,
+        }
+    }
+
+    /// Resolves font-relative units to logical pixels: `rem` against the computed font size
+    /// of the root and `em` against the computed font size of the given entity. All other
+    /// units are returned unchanged.
+    pub(crate) fn resolve_font_relative_units(&self, entity: Entity, units: Units) -> Units {
+        match units {
+            Units::Rem(value) => Units::Pixels(value * self.root_font_size()),
+            Units::Em(value) => {
+                let font_size = self
+                    .font_size
+                    .get_resolved(entity, &self.custom_font_size_props)
+                    .and_then(|f| f.0.to_px())
+                    .unwrap_or_else(|| self.root_font_size());
+                Units::Pixels(value * font_size)
+            }
+            other => other,
+        }
+    }
+}

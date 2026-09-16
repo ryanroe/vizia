@@ -46,6 +46,10 @@ pub(crate) fn text_layout_system(cx: &mut Context) {
 
     let iterator = LayoutTreeIterator::full(&cx.tree);
     let mut redraw_entities = Vec::new();
+
+    // Get root font size for rem unit resolution
+    let root_font_size = cx.style.root_font_size();
+
     for entity in iterator {
         if !cx.style.text_layout.contains(&entity) {
             continue;
@@ -53,29 +57,34 @@ pub(crate) fn text_layout_system(cx: &mut Context) {
 
         if let Some(paragraph) = cx.text_context.text_paragraphs.get_mut(entity) {
             let bounds = cx.cache.get_bounds(entity);
-            let mut padding_left = cx
+            let mut padding_left =
+                cx.style.padding_left.get(entity).copied().unwrap_or_default().to_px_with_context(
+                    bounds.width(),
+                    0.0,
+                    root_font_size,
+                    root_font_size,
+                ) * cx.style.scale_factor();
+            let mut padding_right =
+                cx.style.padding_right.get(entity).copied().unwrap_or_default().to_px_with_context(
+                    bounds.width(),
+                    0.0,
+                    root_font_size,
+                    root_font_size,
+                ) * cx.style.scale_factor();
+            let padding_top =
+                cx.style.padding_top.get(entity).copied().unwrap_or_default().to_px_with_context(
+                    bounds.height(),
+                    0.0,
+                    root_font_size,
+                    root_font_size,
+                ) * cx.style.scale_factor();
+            let padding_bottom = cx
                 .style
-                .padding_left
+                .padding_bottom
                 .get(entity)
                 .copied()
                 .unwrap_or_default()
-                .to_px(bounds.width(), 0.0)
-                * cx.style.scale_factor();
-            let mut padding_right = cx
-                .style
-                .padding_right
-                .get(entity)
-                .copied()
-                .unwrap_or_default()
-                .to_px(bounds.width(), 0.0)
-                * cx.style.scale_factor();
-            let padding_top = cx
-                .style
-                .padding_top
-                .get(entity)
-                .copied()
-                .unwrap_or_default()
-                .to_px(bounds.width(), 0.0)
+                .to_px_with_context(bounds.height(), 0.0, root_font_size, root_font_size)
                 * cx.style.scale_factor();
 
             if resolved_text_direction(&cx.style, entity) == Direction::RightToLeft {
@@ -84,9 +93,9 @@ pub(crate) fn text_layout_system(cx: &mut Context) {
 
             let text_bounds = BoundingBox {
                 x: padding_left,
-                y: 0.0,
+                y: padding_top,
                 w: bounds.w - padding_left - padding_right,
-                h: bounds.h,
+                h: bounds.h - padding_top - padding_bottom,
             };
 
             if !cx
@@ -206,7 +215,9 @@ pub fn build_paragraph(
     if let Some(LineHeight::Length(length)) =
         style.line_height.get_resolved(entity, &style.custom_line_height_props)
     {
-        if let Some(line_height_px) = length.to_px() {
+        if let Some(line_height_px) = length
+            .to_px_with_font_size(style.resolve_font_size(tree, entity), style.root_font_size())
+        {
             if line_height_px > 0.0 {
                 let mut strut_style = skia_safe::textlayout::StrutStyle::new();
                 strut_style
@@ -387,11 +398,7 @@ fn add_block(
             }
 
             // Font Size
-            let font_size = style
-                .font_size
-                .get_resolved(entity, &style.custom_font_size_props)
-                .and_then(|f| f.0.to_px())
-                .unwrap_or(16.0);
+            let font_size = style.resolve_font_size(tree, entity);
             text_style.set_font_size(font_size * style.scale_factor());
 
             if let Some(letter_spacing) =
@@ -399,7 +406,9 @@ fn add_block(
             {
                 let spacing = match letter_spacing {
                     LetterSpacing::Normal => 0.0,
-                    LetterSpacing::Length(length) => length.to_px().unwrap_or(0.0),
+                    LetterSpacing::Length(length) => length
+                        .to_px_with_font_size(font_size, style.root_font_size())
+                        .unwrap_or(0.0),
                 };
                 text_style.set_letter_spacing(spacing * style.scale_factor());
             }
@@ -412,7 +421,7 @@ fn add_block(
                     LineHeight::Number(number) => Some(number),
                     LineHeight::Percentage(percentage) => Some(percentage / 100.0),
                     LineHeight::Length(length) => length
-                        .to_px()
+                        .to_px_with_font_size(font_size, style.root_font_size())
                         .and_then(|pixels| (font_size > 0.0).then_some(pixels / font_size)),
                 };
 

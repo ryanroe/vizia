@@ -403,6 +403,24 @@ impl Application {
         self.cx.0.get_proxy()
     }
 
+    /// Sets the root rem size (font size on the root entity) for responsive scaling.
+    /// All descendant elements with rem units will scale proportionally based on this value.
+    ///
+    /// # Example
+    /// ```no_run
+    /// # use vizia_core::prelude::*;
+    /// # use vizia_winit::application::Application;
+    /// Application::new(|cx| {
+    ///     // Build UI with rem units like .height(Rem(2.0)), .padding(Rem(1.0))
+    /// })
+    /// .set_rem_size(16.0 * 0.5)  // Set to 50% of design size
+    /// .run();
+    /// ```
+    pub fn set_rem_size(mut self, size: f32) -> Self {
+        self.cx.context().set_rem_size(size);
+        self
+    }
+
     pub fn run(mut self) -> Result<(), ApplicationError> {
         self.event_loop.take().unwrap().run_app(&mut self).map_err(ApplicationError::EventLoopError)
     }

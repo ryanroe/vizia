@@ -72,11 +72,18 @@ macro_rules! get_units_property {
     ) => {
         $(#[$meta])*
         pub fn $name(&self) -> Units {
-            let result = self.style.$name.get(self.current);
-            if let Some(Units::Pixels(p)) = result {
-                Units::Pixels(self.logical_to_physical(*p))
-            } else {
-                result.copied().unwrap_or_default()
+            let result = self
+                .style
+                .$name
+                .get(self.current)
+                .copied()
+                .unwrap_or_default();
+            // Font-relative units are resolved to logical pixels first so they scale
+            // with the root/element font size, then converted to physical pixels
+            // the same way as stored pixel values.
+            match self.style.resolve_font_relative_units(self.current, result) {
+                Units::Pixels(p) => Units::Pixels(self.logical_to_physical(p)),
+                other => other,
             }
         }
     };
@@ -183,12 +190,7 @@ impl DrawContext<'_> {
 
     /// Returns the font-size of the current view in physical pixels.
     pub fn font_size(&self) -> f32 {
-        let fs = self
-            .style
-            .font_size
-            .get_resolved(self.current, &self.style.custom_font_size_props)
-            .and_then(|f| f.0.to_px())
-            .unwrap_or(16.0);
+        let fs = self.style.resolve_font_size(self.tree, self.current);
         self.logical_to_physical(fs)
     }
 
