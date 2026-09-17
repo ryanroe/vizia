@@ -129,7 +129,14 @@ pub(crate) fn text_layout_system(cx: &mut Context) {
             } else {
                 // For auto-sized text views, re-layout at the final constrained width
                 // so constraints like min-width affect line breaking and text bounds.
-                let final_text_width = text_bounds.width();
+                // The box width may be computed from a rounded version of the padding
+                // (see `resolve_units`/`logical_to_physical`) while this padding is
+                // unrounded, leaving the shape width short by a sub-pixel amount.
+                // Clamping to the min intrinsic width prevents unbreakable text from
+                // wrapping mid-word, which would otherwise toggle as the fractional
+                // padding sweeps during continuous resizes.
+                let final_text_width =
+                    text_bounds.width().max(paragraph.min_intrinsic_width().ceil());
                 paragraph.layout(final_text_width);
 
                 if let Some(stored_text_bounds) = cx.text_context.text_bounds.get_mut(entity) {
